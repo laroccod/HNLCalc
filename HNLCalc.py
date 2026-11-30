@@ -237,6 +237,18 @@ def _fnal_milc_d_pi():
     return _bcl_strings((1.86483 + 0.1349768)**2, 0., 2.00685, 2.300, [0.6300, -0.610, -0.20, 0.30], [0.6300, 0.330, -0.31, -1.90])
 
 
+def _flag_b_d():
+    """B -> D, FLAG 2024 table 52 (fit to lattice and BaBar, Belle data) and appendix B.3.5: no poles, t_+ = (m_B + m_D)^2,
+    t_0 = (m_B + m_D)(sqrt(m_B) - sqrt(m_D))^2"""
+    mB, mD = 5.27931, (1.86483 + 1.86965) / 2
+    return _bcl_strings((mB + mD)**2, (mB + mD) * (mB**0.5 - mD**0.5)**2, 0., 0., [0.8946, -8.03, 50.1], [0.7804, -3.38])
+
+
+def _hpqcd_bs_ds():
+    """B_s -> D_s, HPQCD 19 (arXiv:1906.00701) table VIII, reproduced in FLAG 2024 table 46: t_0 = 0, poles B_c* and B_c0"""
+    return _bcl_strings((5.3669 + 1.9683)**2, 0., 6.329, 6.704, [0.666, -3.24, -0.1], [0.666, -0.26, -0.1])
+
+
 class HNLCalc(Utility):
 
     ###############################
@@ -541,24 +553,15 @@ class HNLCalc(Utility):
         #D0 -> K+
         if pid0 in ["421","-421"] and pid1 in ["321","-321"]:
             fp, f0 = _flag_d_k()
-        #B0 -> D+
+        #B0 -> D+: FLAG 2024 (arXiv:2411.04268); the old f_0 had its pole at m_Bc
         if pid0 in ["511","-511"] and pid1 in ["411","-411"]:
-            pidV, pidS = "543", "541"
-            f00, MV, MS = 0.66, self.mass_543, self.masses(pidS)      
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _flag_b_d()
         #B+ -> D0
         if pid0 in ["521","-521"] and pid1 in ["421", "-421"]:
-            pidV, pidS = "543", "541"
-            f00, MV, MS = 0.66, self.mass_543, self.masses(pidS)       
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #B0s -> Ds-
+            fp, f0 = _flag_b_d()
+        #B0s -> Ds-: HPQCD 19 (arXiv:1906.00701); the old f_0 had its pole at m_Bc
         if pid0 in ["531","-531"] and pid1 in ["431","-431"]:
-            pidV, pidS = "543", "541"
-            f00, MV, MS = -0.65, self.mass_543, self.masses(pidS)          
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)" 
+            fp, f0 = _hpqcd_bs_ds()
         #Bc+ -> B0: Ivanov, Korner, Santorelli (hep-ph/0007169) give f_+(0) = -0.58 but no q^2 fit for the CKM-suppressed
         #B_c -> B; f_+ keeps the D* pole, f_0 = f_+(0) without pole (it had its pole at m_D+)
         if pid0 in ["541","-541"] and pid1 in ["511","-511"]:
