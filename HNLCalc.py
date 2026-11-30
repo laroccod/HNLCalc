@@ -745,24 +745,15 @@ class HNLCalc(Utility):
             #form factors for A1 and A2
             A1=f"({A10}/(1-({s1A1}*q**2/{MV}**2)+({s2A1}*q**4/{MV}**4)))"
             A2=f"({A20}/(1-({s1A2}*q**2/{MV}**2)+({s2A2}*q**4/{MV}**4)))"
-        #'B^+_c -> B*^0 + e^+ + N' form factors
-        if pid0 in ['541','-541'] and pid1 in ['513','-513']:
-            A00=-.27; mfitA0=1.86; deltaA0=.13; V0=3.27; mfitV=1.76; deltaV=-.052       
-            A10=.6; mfitA1=3.44; deltaA1=-1.07; A20=10.8; mfitA2=1.73; deltaA2=-0.09
-            A0=f"({A00}/(1-(q**2/{mfitA0}**2)-{deltaA0}*(q**2/{mfitA0}**2)**2))"
-            V=f"({V0}/(1-(q**2/{mfitV}**2)-{deltaV}*(q**2/{mfitV}**2)**2))"
-            #form factors for A1 and A2
-            A1=f"({A10}/(1-(q**2/{mfitA1}**2)-{deltaA1}*(q**2/{mfitA1}**2)**2))"
-            A2=f"({A20}/(1-(q**2/{mfitA2}**2)-{deltaA2}*(q**2/{mfitA2}**2)**2))"
-        #'B^+_c -> B^*_s^0+ e^+ + N' form factors
-        if pid0 in ['541','-541'] and pid1 in ['533','-533']:
-            A00=-.33; mfitA0=1.86; deltaA0=.13; V0=3.25; mfitV=1.76; deltaV=-.052      
-            A10=.4; mfitA1=3.44; deltaA1=-1.07; A20=10.4; mfitA2=1.73; deltaA2=-0.09
-            A0=f"({A00}/(1-(q**2/{mfitA0}**2)-{deltaA0}*(q**2/{mfitA0}**2)**2))"
-            V=f"({V0}/(1-(q**2/{mfitV}**2)-{deltaV}*(q**2/{mfitV}**2)**2))"
-            #form factors for A1 and A2
-            A1=f"({A10}/(1-(q**2/{mfitA1}**2)-{deltaA1}*(q**2/{mfitA1}**2)**2))"
-            A2=f"({A20}/(1-(q**2/{mfitA2}**2)-{deltaA2}*(q**2/{mfitA2}**2)**2))"
+        #'B^+_c -> B*^0 + e^+ + N' and 'B^+_c -> B^*_s^0 + e^+ + N': Ivanov, Korner, Santorelli (hep-ph/0007169), table III and the
+        #B_c -> B_s* fits of table VIII (none for the CKM-suppressed B*). As for J/psi below, A1, A2, A3 had been shifted to A0, A1, A2
+        if pid0 in ['541','-541'] and pid1 in ['513','-513','533','-533']:
+            A10, A20, A30, V0 = (-0.27, 0.60, 10.8, 3.27) if pid1 in ['513','-513'] else (-0.33, 0.40, 10.4, 3.25)
+            V=_iks(V0, 1.76, -0.052)
+            A1=_iks(A10, 1.86, 0.13)
+            A2=_iks(A20, 3.44, -1.07)
+            A3=_iks(A30, 1.73, -0.09)
+            A0=f"((({m0}+{m1})*{A1}-({m0}-{m1})*{A2})/(2*{m1})-q**2*{A3}/(2*{m1}*({m0}+{m1})))"
         #new modes
         #B+ to rho^0 or omega
         if pid0 in ["521","-521"] and pid1 in ["113","-113","223","-223"]:       
@@ -890,18 +881,15 @@ class HNLCalc(Utility):
             #form factors for A1 and A2
             A1=f"({A10}/(1-({s1A1}*q**2/{MV}**2)+({s2A1}*q**4/{MV}**4)))"
             A2=f"({A20}/(1-({s1A2}*q**2/{MV}**2)+({s2A2}*q**4/{MV}**4)))"
-        #B_c^+ \to D^{*0} 
+        #B_c^+ \to D^{*0}: Ivanov, Korner, Santorelli (hep-ph/0007169), table III; A1, A2, A3 had been shifted to A0, A1, A2 as for
+        #J/psi. They give no q^2 fit for the CKM-suppressed D*: V, A2, A3 keep their B* pole, A1 loses the B pole of the A0 slot
         if pid0 in ["541","-541"] and pid1 in ["423","-423"]:
-            pidp = "521"
-            pidV = "523"
-            Mp = self.masses(pidp); MV = self.masses(pidV)
-            A00=0.56; s1A0=0; s2A0=0; V0=0.98; s1V=0        #not sure if this is correct
-            s2V=0; A10=0.64; s1A1=1; s2A1=0; A20=-1.17; s1A2=1; s2A2=0
-            A0=f"({A00}/((1-q**2/{Mp}**2)*(1-({s1A0}*q**2/{Mp}**2)+({s2A0}*q**4/{Mp}**4))))"
-            V=f"({V0}/((1-q**2/{MV}**2)*(1-({s1V}*q**2/{MV}**2)+({s2V}*q**4/{MV}**4))))"
-            #form factors for A1 and A2
-            A1=f"({A10}/(1-({s1A1}*q**2/{MV}**2)+({s2A1}*q**4/{MV}**4)))"
-            A2=f"({A20}/(1-({s1A2}*q**2/{MV}**2)+({s2A2}*q**4/{MV}**4)))" 
+            MV = self.masses("523")
+            V=f"(0.98/(1-q**2/{MV}**2))"
+            A1="(0.56)"
+            A2=f"(0.64/(1-q**2/{MV}**2))"
+            A3=f"(-1.17/(1-q**2/{MV}**2))"
+            A0=f"((({m0}+{m1})*{A1}-({m0}-{m1})*{A2})/(2*{m1})-q**2*{A3}/(2*{m1}*({m0}+{m1})))"
         #form factors
         f1=f"({V}/({m0}+{m1}))"
         f2=f"(({m0}+{m1})*{A1})"
