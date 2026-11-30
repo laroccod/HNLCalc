@@ -218,6 +218,13 @@ def _flag_bs_k():
     return _bcl_strings(tp, tp - (tp * (tp - tm))**0.5, 5.3251, 5.68, [0.370, -0.68, 0.55, 2.11], [0.234, 0.135, 0.20])
 
 
+def _flag_d_k():
+    """D -> K, FLAG 2024 table 30 and appendix B.3.1: t_+ = (m_D + m_K)^2, t_0 = t_+ - sqrt(t_+ (t_+ - t_-)), poles D_s* and D_s0*(2317)"""
+    mD, mK = 1.87265, 0.495644
+    tp, tm = (mD + mK)**2, (mD - mK)**2
+    return _bcl_strings(tp, tp - (tp * (tp - tm))**0.5, 2.1122, 2.317, [0.7953, -1.0090, 0.22, 0.14], [0.7026, 0.773, 0.54])
+
+
 class HNLCalc(Utility):
 
     ###############################
@@ -516,18 +523,12 @@ class HNLCalc(Utility):
         cp=1
 
         #form factor parameters
-        #D+ -> K0
+        #D+ -> K0: FLAG 2024 (arXiv:2411.04268); the old f_0 had its pole at m_Ds
         if pid0 in ["411","-411"] and pid1 in ["311","-311"]:
-            pidV, pidS = "433", "431"
-            f00, MV, MS = .747, self.masses(pidV), self.masses(pidS)      
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _flag_d_k()
         #D0 -> K+
         if pid0 in ["421","-421"] and pid1 in ["321","-321"]:
-            pidV, pidS = "433", "431"
-            f00, MV, MS = .747, self.masses(pidV), self.masses(pidS)      
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _flag_d_k()
         #B0 -> D+
         if pid0 in ["511","-511"] and pid1 in ["411","-411"]:
             pidV, pidS = "543", "541"
