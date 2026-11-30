@@ -430,9 +430,9 @@ class HNLCalc(Utility):
         pid0 = str(pid0)
         pid1 = str(pid1)
         if pid1 in ['213','-213','323','-323']:
-            if pid1 in ['213','-213']: grho = 0.102
-            #the formula is the tau -> rho N one of Gorbunov, Shaposhnikov (0705.1729) with 1/(8 pi), for which their g_rho =
-            #0.102 GeV^2 is about f_rho m_rho/sqrt(2); f_K* m_K* without the 1/sqrt(2) doubled tau -> K* N
+            #the formula is the tau -> rho N one of Gorbunov, Shaposhnikov (0705.1729) with 1/(8 pi), so g = f_V m_V/sqrt(2);
+            #their g_rho = 0.102 GeV^2 is f_rho = 186 MeV, and f_K* m_K* without the 1/sqrt(2) doubled tau -> K* N
+            if pid1 in ['213','-213']: grho = self.fH(pid1)*self.masses(pid1)/np.sqrt(2)
             if pid1 in ['323', '-323']: grho = 0.217*self.masses(pid1)/np.sqrt(2)
             VH, tautau = self.VH(pid1), self.tau(pid0)
             Mtau, Mrho=self.masses(pid0), self.masses(pid1)
