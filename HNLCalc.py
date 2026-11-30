@@ -583,18 +583,12 @@ class HNLCalc(Utility):
             f00, t = 0.9698*1.029, "(q**2/0.13957039**2)"
             fp=f"{f00}*(1+25.04e-3*{t}+1.57e-3/2*{t}**2)"
             f0=f"{f00}*(1+15.90e-3*{t})"
-        #D^+_s \to \eta; assuming same form factors as pi+
-        if pid0 in ["431","-431"] and pid1 in ["221","-221"]:
-            pidV, pidS = "433", "431"
-            f00, MV, MS = 0.495, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #D^+_s \to \eta'; assuming same form factors as pi+
-        if pid0 in ["431","-431"] and pid1 in ["331","-331"]:
-            pidV, pidS = "433", "431"
-            f00, MV, MS = 0.557, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+        #D^+_s \to \eta, \eta': Duplancic, Melic (arXiv:1508.05287), eq. (5.4) and section 6: f_+(0) = 0.495, 0.557 and
+        #f_+ = f_+(0)/((1-q^2/m_Ds*^2)(1-0.20 q^2/m_Ds*^2)); they give no f_0 shape for D_s, so f_0 = f_+(0). The old f_0 had its pole at m_Ds
+        if pid0 in ["431","-431"] and pid1 in ["221","-221","331","-331"]:
+            f00, MV = (0.495 if pid1 in ["221","-221"] else 0.557), self.masses("433")
+            fp=f"{f00}/((1-q**2/{MV}**2)*(1-0.20*q**2/{MV}**2))"
+            f0=str(f00)
         #B^+ \to \pi^0; assuming same form factors as pi+
         if pid0 in [ "521","-521"] and pid1 in ["111","-111"]:
             cp=1/2
