@@ -205,6 +205,13 @@ def _bcl_strings(tp, t0, m_plus, m_zero, a_plus, a_zero):
     fp = pole(m_plus) + "+".join(f"({a})*({z}**{n}-({(-1)**(n - N) * n / N})*{z}**{N})" for n, a in enumerate(a_plus)) + ")"
     f0 = pole(m_zero) + "+".join(f"({a})*{z}**{n}" for n, a in enumerate(a_zero)) + ")"
     return fp, f0
+
+
+def _iks(f_zero, m_fit, delta):
+    """Ivanov, Korner, Santorelli (hep-ph/0007169), eq. (57): f(0)/(1 - q^2/m_fit^2 - delta q^4/m_fit^4) as a string in q"""
+    return f"({f_zero}/(1-q**2/{m_fit}**2-{delta}*(q**2/{m_fit}**2)**2))"
+
+
 def _flag_b_pi():
     """B -> pi, FLAG 2024 table 50: t_+ = (m_B + m_pi)^2, t_0 = (m_B + m_pi)(sqrt(m_B) - sqrt(m_pi))^2, f_+ with the B* pole"""
     mB, mpi = 5.27934, 0.1349768
@@ -552,24 +559,23 @@ class HNLCalc(Utility):
             f00, MV, MS = -0.65, self.mass_543, self.masses(pidS)          
             fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
             f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)" 
-        #Bc+ -> B0
+        #Bc+ -> B0: Ivanov, Korner, Santorelli (hep-ph/0007169) give f_+(0) = -0.58 but no q^2 fit for the CKM-suppressed
+        #B_c -> B; f_+ keeps the D* pole, f_0 = f_+(0) without pole (it had its pole at m_D+)
         if pid0 in ["541","-541"] and pid1 in ["511","-511"]:
-            pidV, pidS = "413", "411"
-            f00, MV, MS = -0.58, self.masses(pidV), self.masses(pidS)     
+            f00, MV = -0.58, self.masses("413")
             fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #Bc+ -> B0s
+            f0=str(f00)
+        #Bc+ -> B0s: Ivanov, Korner, Santorelli (hep-ph/0007169), tables II and VIII: f_+ and f_-, f_0 = f_+ + q^2/(m_Bc^2 - m_Bs^2) f_-
+        #(the old f_0 had its pole at m_Ds)
         if pid0 in ["541","-541"] and pid1 in ["531","-531"]:
-            pidV, pidS = "433", "431"
-            f00, MV, MS = -0.61, self.masses(pidV), self.masses(pidS)      
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #Bc+ -> D0
+            fp=_iks(-0.61, 1.73, -0.09)
+            f0=f"({fp}+q**2/({mH}**2-{mHp}**2)*{_iks(1.83, 2.21, 0.07)})"
+        #Bc+ -> D0: Ivanov, Korner, Santorelli (hep-ph/0007169) give f_+(0) = 0.69 but no q^2 fit for the CKM-suppressed
+        #B_c -> D; f_+ keeps the B* pole, f_0 = f_+(0) without pole (it had its pole at m_B+)
         if pid0 in ["541","-541"] and pid1 in ["421","-421"]:
-            pidV, pidS = "523", "521"
-            f00, MV, MS = 0.69, self.masses(pidV), self.masses(pidS)     
+            f00, MV = 0.69, self.masses("523")
             fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            f0=str(f00)
         #K0L,K0s -> pi+
         if pid0 in ["130","310"] and pid1 in ["211","-211"]:
             cp=(1/2)
@@ -595,12 +601,11 @@ class HNLCalc(Utility):
             pidV, pidS = "513","511"
             f00, MV, MS = 0.29, self.masses(pidV), self.masses(pidS)
             fp, f0 = _flag_b_pi()  # FLAG 2024 (arXiv:2411.04268); the old f_0 had its pole at m_B
-        #B_c^+ \to \eta_c
+        #B_c^+ \to \eta_c: Ivanov, Korner, Santorelli (hep-ph/0007169), tables II and VIII: f_+ and f_-, f_0 = f_+ + q^2/(m_Bc^2 - m_etac^2) f_-
+        #(the old f_0 had its pole at m_Bc)
         if pid0 in ["541","-541"] and pid1 in ["441","-441"]:
-            pidV, pidS = "543","541"
-            f00, MV, MS = 0.76, self.mass_543, self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp=_iks(0.76, 6.37, 0.087)
+            f0=f"({fp}+q**2/({mH}**2-{mHp}**2)*{_iks(-0.38, 6.22, 0.060)})"
         #D^0 \to \pi^+: FNAL/MILC 22 (arXiv:2212.12648); the old f_0 had its pole at m_D+
         if pid0 in ["421","-421"] and pid1 in ["211","-211"]:
             fp, f0 = _fnal_milc_d_pi()
