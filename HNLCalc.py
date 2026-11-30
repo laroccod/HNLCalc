@@ -570,13 +570,13 @@ class HNLCalc(Utility):
             f00, MV, MS = .9636, .878, 1.252        
             fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
             f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #K+ to pi0; assuming same form factors as pi+
+        #K+ to pi0: f_+(0) of FLAG 2024 (arXiv:2411.04268, N_f = 2+1+1) times 1 + delta_SU(2) = 1.029 for K+ -> pi0; quadratic f_+
+        #and linear f_0 in q^2/m_pi+^2 of FlaviaNet (arXiv:1005.2323, eq. 28, table 10 without NA48 K_mu3). The old f_0 had its pole at m_K0
         if pid0 in ["321","-321"] and pid1 in ["111","-111"]:
             cp=(1/2)
-            pidV, pidS = "313", "311"
-            f00, MV, MS = 0.970, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            f00, t = 0.9698*1.029, "(q**2/0.13957039**2)"
+            fp=f"{f00}*(1+25.04e-3*{t}+1.57e-3/2*{t}**2)"
+            f0=f"{f00}*(1+15.90e-3*{t})"
         #D^+_s \to \eta; assuming same form factors as pi+
         if pid0 in ["431","-431"] and pid1 in ["221","-221"]:
             pidV, pidS = "433", "431"
