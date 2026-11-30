@@ -715,7 +715,7 @@ class HNLCalc(Utility):
             pidV = "543"
             Mp = self.masses(pidp); MV = self.mass_543
             A00=0.69; s1A0=0.58; s2A0=0; V0=0.76; s1V=0.57; s2V=0; A10=0.66; s1A1=0.78     
-            s2A1=0; A20=0.62; s1A2=1.04; s2A2=0
+            s2A1=0; A20=0.62; s1A2=1.40; s2A2=0.41
             A0=f"({A00}/((1-q**2/{Mp}**2)*(1-({s1A0}*q**2/{Mp}**2)+({s2A0}*q**4/{Mp}**4))))"
             V=f"({V0}/((1-q**2/{MV}**2)*(1-({s1V}*q**2/{MV}**2)+({s2V}*q**4/{MV}**4))))"
             #form factors for A1 and A2
@@ -727,7 +727,7 @@ class HNLCalc(Utility):
             pidV = "543"
             Mp = self.masses(pidp); MV = self.mass_543
             A00=0.69; s1A0=0.58; s2A0=0; V0=0.76; s1V=0.57; s2V=0; A10=0.66; s1A1=0.78      
-            s2A1=0; A20=0.62; s1A2=1.04; s2A2=0
+            s2A1=0; A20=0.62; s1A2=1.40; s2A2=0.41
             A0=f"({A00}/((1-q**2/{Mp}**2)*(1-({s1A0}*q**2/{Mp}**2)+({s2A0}*q**4/{Mp}**4))))"
             V=f"({V0}/((1-q**2/{MV}**2)*(1-({s1V}*q**2/{MV}**2)+({s2V}*q**4/{MV}**4))))"
             #form factors for A1 and A2
@@ -762,7 +762,7 @@ class HNLCalc(Utility):
             pidV = "523"
             Mp = self.masses(pidp); MV = self.masses(pidV)
             A00=0.30; s1A0=0.54; s2A0=0; V0=0.31; s1V=0.59         
-            s2V=0; A10=0.26; s1A1=0.73; s2A1=0.1; A20=0.29; s1A2=1.4; s2A2=0.5
+            s2V=0; A10=0.26; s1A1=0.73; s2A1=0.1; A20=0.24; s1A2=1.4; s2A2=0.5
             A0=f"({A00}/((1-q**2/{Mp}**2)*(1-({s1A0}*q**2/{Mp}**2)+({s2A0}*q**4/{Mp}**4))))"
             V=f"({V0}/((1-q**2/{MV}**2)*(1-({s1V}*q**2/{MV}**2)+({s2V}*q**4/{MV}**4))))"
             #form factors for A1 and A2
@@ -850,7 +850,7 @@ class HNLCalc(Utility):
             pidV = "523"
             Mp = self.masses(pidp); MV = self.masses(pidV)
             A00=0.30; s1A0=0.54; s2A0=0; V0=0.31; s1V=0.59         
-            s2V=0; A10=0.26; s1A1=0.54; s2A1=0.1; A20=0.24; s1A2=1.40; s2A2=0.50
+            s2V=0; A10=0.26; s1A1=0.73; s2A1=0.1; A20=0.24; s1A2=1.40; s2A2=0.50
             A0=f"({A00}/((1-q**2/{Mp}**2)*(1-({s1A0}*q**2/{Mp}**2)+({s2A0}*q**4/{Mp}**4))))"
             V=f"({V0}/((1-q**2/{MV}**2)*(1-({s1V}*q**2/{MV}**2)+({s2V}*q**4/{MV}**4))))"
             #form factors for A1 and A2
