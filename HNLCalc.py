@@ -618,12 +618,12 @@ class HNLCalc(Utility):
             if pid1 in ["331","-331"]:
                 cp = ((np.sin(theta)/np.sqrt(6)) + (np.cos(theta)/np.sqrt(3)))**2
             fp, f0 = _fnal_milc_d_pi()
-        #D_s^+ \to K^0
+        #D_s^+ \to K^0: Melikhov, Stech (hep-ph/0001113), D_s -> K table: F_+ with the D* pole, F_0 without pole, M_V = m_D*.
+        #The old f_0 had its pole at m_D+
         if pid0 in ["431","-431"] and pid1 in ["311","-311"]:
-            pidV, pidS = "413", "411"
-            f00, MV, MS = 0.72, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            MV = self.masses("413")
+            fp=f"0.72/((1-q**2/{MV}**2)*(1-0.20*q**2/{MV}**2))"
+            f0=f"0.72/(1-0.41*q**2/{MV}**2+0.70*q**4/{MV}**4)"
         #B^0 \to \pi^+
         if pid0 in ["511","-511"] and pid1 in ["211","-211"]:
             pidV, pidS = "523", "521"
