@@ -189,8 +189,8 @@ class Utility():
 
 
 def _bcl_strings(tp, t0, m_plus, m_zero, a_plus, a_zero):
-    """f_+ and f_0 as strings in q for the BCL z-expansion of FLAG 2024 (arXiv:2411.04268, appendix B.3); the last
-    a_0 coefficient follows from f_+(0) = f_0(0). m_zero = 0: no pole in f_0."""
+    """f_+ and f_0 as strings in q for the BCL z-expansion of FLAG 2024 (arXiv:2411.04268, appendix B.3). If a_zero has one
+    coefficient less than a_plus, the last one follows from f_+(0) = f_0(0). A pole mass 0: no pole."""
     import math
     def z_of(q2):
         a, b = math.sqrt(tp - q2), math.sqrt(tp - t0)
@@ -198,13 +198,13 @@ def _bcl_strings(tp, t0, m_plus, m_zero, a_plus, a_zero):
     N = len(a_plus)
     z0 = z_of(0.)
     fp0 = sum(a * (z0**n - (-1)**(n - N) * n / N * z0**N) for n, a in enumerate(a_plus))
-    a_zero = list(a_zero) + [(fp0 - sum(a * z0**n for n, a in enumerate(a_zero))) / z0**len(a_zero)]
+    if len(a_zero) < N:
+        a_zero = list(a_zero) + [(fp0 - sum(a * z0**n for n, a in enumerate(a_zero))) / z0**len(a_zero)]
     z = f"((np.sqrt({tp}-q**2)-np.sqrt({tp}-{t0}))/(np.sqrt({tp}-q**2)+np.sqrt({tp}-{t0})))"
-    fp = f"(1/(1-q**2/{m_plus}**2))*(" + "+".join(f"({a})*({z}**{n}-({(-1)**(n - N) * n / N})*{z}**{N})" for n, a in enumerate(a_plus)) + ")"
-    f0 = (f"(1/(1-q**2/{m_zero}**2))*(" if m_zero else "(") + "+".join(f"({a})*{z}**{n}" for n, a in enumerate(a_zero)) + ")"
+    pole = lambda m: f"(1/(1-q**2/{m}**2))*(" if m else "("
+    fp = pole(m_plus) + "+".join(f"({a})*({z}**{n}-({(-1)**(n - N) * n / N})*{z}**{N})" for n, a in enumerate(a_plus)) + ")"
+    f0 = pole(m_zero) + "+".join(f"({a})*{z}**{n}" for n, a in enumerate(a_zero)) + ")"
     return fp, f0
-
-
 def _flag_b_pi():
     """B -> pi, FLAG 2024 table 50: t_+ = (m_B + m_pi)^2, t_0 = (m_B + m_pi)(sqrt(m_B) - sqrt(m_pi))^2, f_+ with the B* pole"""
     mB, mpi = 5.27934, 0.1349768
@@ -223,6 +223,11 @@ def _flag_d_k():
     mD, mK = 1.87265, 0.495644
     tp, tm = (mD + mK)**2, (mD - mK)**2
     return _bcl_strings(tp, tp - (tp * (tp - tm))**0.5, 2.1122, 2.317, [0.7953, -1.0090, 0.22, 0.14], [0.7026, 0.773, 0.54])
+
+
+def _fnal_milc_d_pi():
+    """D -> pi, FNAL/MILC 22 (arXiv:2212.12648), tables X, XII and XIII: t_+ = (m_D0 + m_pi0)^2, t_0 = 0, poles D* and D0*(2300)"""
+    return _bcl_strings((1.86483 + 0.1349768)**2, 0., 2.00685, 2.300, [0.6300, -0.610, -0.20, 0.30], [0.6300, 0.330, -0.31, -1.90])
 
 
 class HNLCalc(Utility):
@@ -602,19 +607,13 @@ class HNLCalc(Utility):
             f00, MV, MS = 0.76, self.mass_543, self.masses(pidS)
             fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
             f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
-        #D^0 \to \pi^+
+        #D^0 \to \pi^+: FNAL/MILC 22 (arXiv:2212.12648); the old f_0 had its pole at m_D+
         if pid0 in ["421","-421"] and pid1 in ["211","-211"]:
-            pidV, pidS = "413", "411"
-            f00, MV, MS = 0.69, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _fnal_milc_d_pi()
         #D^- \to \pi^0 
         if pid0 in ["411","-411"] and pid1 in ["111","-111"]: 
             cp=(1/2)
-            pidV, pidS = "413", "411"
-            f00, MV, MS = 0.69, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _fnal_milc_d_pi()
         #D^- \to \eta, \eta', used pi+ form factors and corrected by cp
         if pid0 in ["411","-411"] and pid1 in ["221","-221","331","-331"]:
             theta=-11.5*np.pi/180
@@ -624,10 +623,7 @@ class HNLCalc(Utility):
             #etap
             if pid1 in ["331","-331"]:
                 cp = ((np.sin(theta)/np.sqrt(6)) + (np.cos(theta)/np.sqrt(3)))**2
-            pidV, pidS = "413", "411"
-            f00, MV, MS = 0.69, self.masses(pidV), self.masses(pidS)
-            fp=str(f00)+"/(1-q**2/"+str(MV)+"**2)"
-            f0=str(f00)+"/(1-q**2/"+str(MS)+"**2)"
+            fp, f0 = _fnal_milc_d_pi()
         #D_s^+ \to K^0
         if pid0 in ["431","-431"] and pid1 in ["311","-311"]:
             pidV, pidS = "413", "411"
