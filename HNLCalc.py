@@ -892,8 +892,10 @@ class HNLCalc(Utility):
             A2=f"(0.64/(1-q**2/{MV}**2))"
             A3=f"(-1.17/(1-q**2/{MV}**2))"
             A0=f"((({m0}+{m1})*{A1}-({m0}-{m1})*{A2})/(2*{m1})-q**2*{A3}/(2*{m1}*({m0}+{m1})))"
-        #form factors
-        f1=f"({V}/({m0}+{m1}))"
+        #form factors. The formulas below have the V-A of a b or bbar decay, the lepton harder than the neutrino; in a c or cbar decay
+        #it is softer (Ivanov, Korner, Santorelli, hep-ph/0007169, A_FB of table VII), so V changes sign for D and D_s. The B_c -> B(s)*
+        #form factors above have the c-decay sign of the IKS paper already
+        f1=f"({'-' if abs(int(pid0)) in [411, 421, 431] else ''}{V}/({m0}+{m1}))"
         f2=f"(({m0}+{m1})*{A1})"
         f3=f"(-{A2}/({m0}+{m1}))"
         f4=f"(({m1}*(2*{A0}-{A1}-{A2})+{m0}*({A2}-{A1}))/q**2)"
