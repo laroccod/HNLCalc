@@ -63,7 +63,7 @@ class Utility():
             width = Particle.from_pdgid(int(pid)).width
         except:
             print('WARNING '+str(pid)+' width not obtained from scikit-particle, returning 0')
-        return width*1e-6 if width!=None else 0.0
+        return width*1e-3 if width!=None else 0.0
 
     ###############################
     #  Utility Functions
@@ -290,7 +290,7 @@ class HNLCalc(Utility):
         elif pid in ["11"]: return "e"
         elif pid in ["12"]: return r"$\nu_e$"
         elif pid in ["13"]: return r"$\mu$"
-        elif pid in ["14"]: return r"$\mu_e$"
+        elif pid in ["14"]: return r"$\nu_\mu$"
         elif pid in ["15"]: return r"$\tau$"
         elif pid in ["16"]: return r"$\nu_{\tau}$"
 
@@ -1084,22 +1084,15 @@ class HNLCalc(Utility):
     #finds the total br for a given parent particle and returns masses, br_tot
     #key is the symbol for the parent particle
     def parent_br(self, coupling, masses, key, tf_2body, tf_3body):
+        hnl = self
         br_tot = np.array([0.0 for n in range(len(masses))])
         #2 body grouping
         if key in self.get_channels_2body()['parent'].keys() and tf_2body==True:
             #add all brs for like parent mesons
             for n in range(len(self.get_channels_2body()['parent'][key])):
                 _, pid0, pid1, br, _ = self.get_channels_2body()['parent'][key][n].values()
-                #print(br)
-                print(pid0)
-                #mass=.3
-                #print(eval(br))
-                for m in range(len(masses)):
-                    mass=masses[m]
-                    if mass<=self.masses(pid0)-self.masses(pid1):
-                        print(mass,eval(br))
-                #br_arr = np.array([eval(br) if mass<self.masses(pid0)-self.masses(pid1) else 0 for mass in masses])
-                br_arr = np.array([eval(br) for mass in masses])
+                br_expr = eval(br)
+                br_arr = np.array([eval(br_expr) if mass<self.masses(pid0)-self.masses(pid1) else 0 for mass in masses])
                 br_tot += br_arr
 
         #3 body grouping
@@ -1108,8 +1101,9 @@ class HNLCalc(Utility):
             for n in range(len(self.get_channels_3body()['parent'][key])):
                 label, pid0, pid1, pid2 , br, integration, latex_label = self.get_channels_3body()['parent'][key][n].values()
                 m0, m1, m2 = self.masses(pid0), self.masses(pid1), self.masses(pid2)
+                br_expr = eval(br)
                 br_arr = np.array([self.integrate_3body_br(
-                    br, mass, m0, m1, m2, integration=integration) if mass<m0-m1-m2 else 0 for mass in masses])
+                    br_expr, mass, m0, m1, m2, coupling=coupling, integration=integration) if mass<m0-m1-m2 else 0 for mass in masses])
                 br_tot += br_arr
         return masses, br_tot
 
@@ -1581,8 +1575,8 @@ class HNLCalc(Utility):
         'rho+':r'$\rho^+$',
         anti('rho+'):r'$\rho^-$',
         'rho0':r'$\rho^0$',
-        'K+*':r'$K^{*+}$',
-        anti('K+*'):r'$K^{*-}$',
+        'K+star':r'$K^{*+}$',
+        anti('K+star'):r'$K^{*-}$',
         'omega':r'$\omega$',
         'phi':r'$\phi$',
         '3had': r'$(\geq3H)$',
@@ -1932,28 +1926,10 @@ class HNLCalc(Utility):
 
             
 
-                #sum over individual decay widths 
-                for channel in self.modes_active.keys():
+                #sum over decay modes (single mesons + multi-hadron residual = max(quark, single mesons))
+                for mode in self.decay_modes:
 
-                    if m <= 1.0 and channel not in ['nuqq','lud','nuhad','lhad']:
-
-                        for mode in self.modes_active[channel]:
-    
-    
-                            gamma = self.model_widths[mode][i]
-    
-    
-    
-                            gamma_T += gamma
-
-            
-                    elif m > 1.0 and channel not in ['nuV','lV','nuP','lP','nuhad','lhad']:
-                        
-                        for mode in self.modes_active[channel]:
-    
-                            gamma = self.model_widths[mode][i]
-
-                            gamma_T += gamma
+                    gamma_T += self.model_widths[mode][i]
 
 
                 total_width.append(gamma_T)
@@ -2087,11 +2063,11 @@ class HNLCalc(Utility):
 
         xP = self.masses(pid(P))/m
 
-        if m>= self.masses(pid(l)) + self.masses(pid(P)): 
+        if m > self.masses(pid(l)) + self.masses(pid(P)): 
             
             prefactor = self.U[l]**2 * self.Gf**2 * m**3 * self.fH(pid(P))**2 * self.VH(pid(P))**2 / (16*np.pi)
             
-            kin = np.sqrt(Lambda(1,xP**2,xl**2))*(1-xP**2-xl**2*(2+xP**2-xl**2))
+            kin = np.sqrt(max(0.0, Lambda(1,xP**2,xl**2)))*(1-xP**2-xl**2*(2+xP**2-xl**2))
             
             return prefactor*kin
 
@@ -2108,7 +2084,7 @@ class HNLCalc(Utility):
 
         xP = self.masses(pid(P))/m
 
-        if m >=  self.masses(pid(P)): 
+        if m >   self.masses(pid(P)): 
             
             prefactor =   (self.U['e']**2 + self.U['mu']**2 + self.U['tau']**2) * self.Gf**2 * m**3 * self.fH(pid(P))**2 / (16*np.pi)
             
@@ -2134,11 +2110,11 @@ class HNLCalc(Utility):
 
         xV = self.masses(pid(V))/m
 
-        if m >= self.masses(pid(V))+ self.masses(pid(l)):
+        if m > self.masses(pid(V))+ self.masses(pid(l)):
 
             prefactor =   self.U[l]**2*self.Gf**2 * m**3 * self.fH(pid(V))**2 * self.VH(pid(V))**2 / (16*np.pi) 
 
-            kin = np.sqrt(Lambda(1,xV**2,xl**2)) * ( (1-xV**2)*(1+2*xV**2) + xl**2*(xV**2+xl**2-2) )
+            kin = np.sqrt(max(0.0, Lambda(1,xV**2,xl**2))) * ( (1-xV**2)*(1+2*xV**2) + xl**2*(xV**2+xl**2-2) )
 
             return prefactor*kin
 
@@ -2162,7 +2138,7 @@ class HNLCalc(Utility):
 
         xV = self.masses(pid(V))/m
 
-        if m>= self.masses(pid(V)): 
+        if m > self.masses(pid(V)): 
             
             prefactor = (self.U['e']**2 + self.U['mu']**2 + self.U['tau']**2) * self.Gf**2 * m**3 * self.fH(pid(V))**2 * k_V[V]**2 / (16*np.pi)
             
@@ -2185,7 +2161,7 @@ class HNLCalc(Utility):
 
         #evaluate mass thresholds 
         #if 1 >= yl1 + yl2:
-        if m >= self.masses(pid(l1)) + self.masses(pid(l2)):
+        if m > self.masses(pid(l1)) + self.masses(pid(l2)):
 
             prefactor = self.Gf**2 * m**5/ (192 * np.pi**3)
 
@@ -2202,7 +2178,7 @@ class HNLCalc(Utility):
 
         xl = self.masses(pid(l1))/m
 
-        if m >= 2* self.masses(pid(l1)):
+        if m > 2* self.masses(pid(l1)):
             
             sw2 = self.sin2w
 
@@ -2256,7 +2232,7 @@ class HNLCalc(Utility):
         qcd = 1 + alph/np.pi + 5.2*alph**2/np.pi**2 + 26.4*alph**3/np.pi**3
         
 
-        if m >= self.masses(pid(u))+self.masses(pid(d))+self.masses(pid(l)) and m > 1.0:
+        if m > self.masses(pid(u))+self.masses(pid(d))+self.masses(pid(l)) and m > 1.0:
                 
             
             prefactor = self.U[l]**2*self.Gf**2 * V**2 * m**5 / (64 * np.pi**3)
@@ -2313,7 +2289,7 @@ class HNLCalc(Utility):
 
         prefactor = (self.U['e']**2 + self.U['mu']**2 + self.U['tau']**2) * self.Gf**2 * m**5  / (32*np.pi**3)
 
-        if m >= 2*self.masses(pid(q)) and m > 1.0:
+        if m > 2*self.masses(pid(q)) and m > 1.0:
 
             sw2 = self.sin2w
 
@@ -2364,35 +2340,45 @@ def Lambda(x,y,z):
 
 def L(x): 
 
-    x = Decimal(x)
+    u = np.sqrt(max(0.0, (1.0 - 2.0*x) * (1.0 + 2.0*x)))
 
-    arg = float( (1-3*x**2-(1-x**2)*np.sqrt(1-4*x**2))/(x**2*(1+np.sqrt(1-4*x**2))))
+    if x >= 0.25:
+        return 4.0 * np.log1p(((2.0*x - 1.0) - u) / (1.0 + u))
 
-    return np.log(arg)
+    return 4.0 * np.log(2.0*x / (1.0 + u))
 
 def f1(x):
 
+    if x == 0:
+        return 1.0
+    if x >= 0.5:
+        return 0.0
     return (1-14*x**2-2*x**4-12*x**6)*np.sqrt(1-4*x**2) + 12*x**4*(x**4-1)*L(x)
 
 def f2(x):
 
+    if x == 0 or x >= 0.5:
+        return 0.0
     return 4*( x**2*(2+10*x**2 - 12*x**4)*np.sqrt(1-4*x**2) + 6*x**4*(1-2*x**2+2*x**4)*L(x) )
 
 
 def I_1(x,y,z, manual=True):
     
     #changed 1->s
-    integrand = lambda s: (1/s)*(s - y - z)*(1 + x - s) * np.sqrt(Lambda(s,z,y)) * np.sqrt(Lambda(1,s,x))
-    
+    integrand = lambda s: (1/s)*(s - y - z)*(1 + x - s) * np.sqrt(max(0.0, Lambda(s,z,y))) * np.sqrt(max(0.0, Lambda(1,s,x)))
+    smin, smax = (np.sqrt(y) + np.sqrt(z))**2, (1 - np.sqrt(x))**2
+    if smax <= smin:
+        return 0.0
+
     if manual:
-        smin, smax, ns = (np.sqrt(y) + np.sqrt(z))**2, (1 - np.sqrt(x))**2, 100
+        ns = 100
         ds = (smax-smin)/float(ns)
         integral=0
         for s in np.linspace(smin+0.5*ds,smax-0.5*ds,ns):
             integral += integrand(s)
         integral*=ds
     else:
-        integral,error = integrate.quad(integrand, (np.sqrt(y) + np.sqrt(z))**2, (1 - np.sqrt(x))**2)
+        integral,error = integrate.quad(integrand, smin, smax)
     return 12*integral
 
  
