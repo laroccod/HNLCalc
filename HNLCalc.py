@@ -63,7 +63,7 @@ class Utility():
             width = Particle.from_pdgid(int(pid)).width
         except:
             print('WARNING '+str(pid)+' width not obtained from scikit-particle, returning 0')
-        return width*1e-6 if width!=None else 0.0
+        return width*1e-3 if width!=None else 0.0
 
     ###############################
     #  Utility Functions
@@ -290,7 +290,7 @@ class HNLCalc(Utility):
         elif pid in ["11"]: return "e"
         elif pid in ["12"]: return r"$\nu_e$"
         elif pid in ["13"]: return r"$\mu$"
-        elif pid in ["14"]: return r"$\mu_e$"
+        elif pid in ["14"]: return r"$\nu_\mu$"
         elif pid in ["15"]: return r"$\tau$"
         elif pid in ["16"]: return r"$\nu_{\tau}$"
 
@@ -1581,8 +1581,8 @@ class HNLCalc(Utility):
         'rho+':r'$\rho^+$',
         anti('rho+'):r'$\rho^-$',
         'rho0':r'$\rho^0$',
-        'K+*':r'$K^{*+}$',
-        anti('K+*'):r'$K^{*-}$',
+        'K+star':r'$K^{*+}$',
+        anti('K+star'):r'$K^{*-}$',
         'omega':r'$\omega$',
         'phi':r'$\phi$',
         '3had': r'$(\geq3H)$',
