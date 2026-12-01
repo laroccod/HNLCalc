@@ -1084,22 +1084,15 @@ class HNLCalc(Utility):
     #finds the total br for a given parent particle and returns masses, br_tot
     #key is the symbol for the parent particle
     def parent_br(self, coupling, masses, key, tf_2body, tf_3body):
+        hnl = self
         br_tot = np.array([0.0 for n in range(len(masses))])
         #2 body grouping
         if key in self.get_channels_2body()['parent'].keys() and tf_2body==True:
             #add all brs for like parent mesons
             for n in range(len(self.get_channels_2body()['parent'][key])):
                 _, pid0, pid1, br, _ = self.get_channels_2body()['parent'][key][n].values()
-                #print(br)
-                print(pid0)
-                #mass=.3
-                #print(eval(br))
-                for m in range(len(masses)):
-                    mass=masses[m]
-                    if mass<=self.masses(pid0)-self.masses(pid1):
-                        print(mass,eval(br))
-                #br_arr = np.array([eval(br) if mass<self.masses(pid0)-self.masses(pid1) else 0 for mass in masses])
-                br_arr = np.array([eval(br) for mass in masses])
+                br_expr = eval(br)
+                br_arr = np.array([eval(br_expr) if mass<self.masses(pid0)-self.masses(pid1) else 0 for mass in masses])
                 br_tot += br_arr
 
         #3 body grouping
@@ -1108,8 +1101,9 @@ class HNLCalc(Utility):
             for n in range(len(self.get_channels_3body()['parent'][key])):
                 label, pid0, pid1, pid2 , br, integration, latex_label = self.get_channels_3body()['parent'][key][n].values()
                 m0, m1, m2 = self.masses(pid0), self.masses(pid1), self.masses(pid2)
+                br_expr = eval(br)
                 br_arr = np.array([self.integrate_3body_br(
-                    br, mass, m0, m1, m2, integration=integration) if mass<m0-m1-m2 else 0 for mass in masses])
+                    br_expr, mass, m0, m1, m2, coupling=coupling, integration=integration) if mass<m0-m1-m2 else 0 for mass in masses])
                 br_tot += br_arr
         return masses, br_tot
 
