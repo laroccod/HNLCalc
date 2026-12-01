@@ -1932,28 +1932,10 @@ class HNLCalc(Utility):
 
             
 
-                #sum over individual decay widths 
-                for channel in self.modes_active.keys():
+                #sum over decay modes (single mesons + multi-hadron residual = max(quark, single mesons))
+                for mode in self.decay_modes:
 
-                    if m <= 1.0 and channel not in ['nuqq','lud','nuhad','lhad']:
-
-                        for mode in self.modes_active[channel]:
-    
-    
-                            gamma = self.model_widths[mode][i]
-    
-    
-    
-                            gamma_T += gamma
-
-            
-                    elif m > 1.0 and channel not in ['nuV','lV','nuP','lP','nuhad','lhad']:
-                        
-                        for mode in self.modes_active[channel]:
-    
-                            gamma = self.model_widths[mode][i]
-
-                            gamma_T += gamma
+                    gamma_T += self.model_widths[mode][i]
 
 
                 total_width.append(gamma_T)
