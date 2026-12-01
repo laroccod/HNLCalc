@@ -1079,7 +1079,9 @@ class HNLCalc(Utility):
         Msq11 = f"+2*((" + str(f2) + "*" + str(f3) + "+" + str(g2) + "*" + str(g3) + f")/{m0}**2)*(q2*(" + str(PBpkl) + "*" + str(qkN) + "+" + str(PBpkN) + "*" + str(qkl) + ")-2*" + str(PBpq) + "*" + str(qkl) + "*" + str(qkN) + ")"
         Msq12 = f"-(" + str(f3) + f"**2/{m0}**2)*(2*" + str(qkN) + "*" + str(qkl) + "-q2*" + str(kNkl) + ")*(" + str(PBpq) + f"-{m1}*({m0}+{m1}))"
         Msq13 = f"-(" + str(g3) + f"**2/{m0}**2)*(2*" + str(qkN) + "*" + str(qkl) + "-q2*" + str(kNkl) + ")*(" + str(PBpq) + f"+{m1}*({m0}-{m1}))"
-        Msq14 = f"+4*(" + str(PBpkl) + "*" + str(qkN) + "-" + str(PBpkN) + "*" + str(qkl) + ")"
+        # V-A interference: the formula has the c -> s l+ N sign (N harder than l); b -> c l- Nbar flips it
+        va_sign = "-" if str(abs(int(pid0))) in ["5122", "5232", "5332"] else "+"
+        Msq14 = f"{va_sign}4*(" + str(PBpkl) + "*" + str(qkN) + "-" + str(PBpkN) + "*" + str(qkl) + ")"
         Msq15 = f"*(" + str(g1) + "*" + str(f1) + "+(" + str(g2) + "*" + str(f2) + f"/{m0}**2)*(2*" + str(PBpq) + "-q2)-" + str(f1) + "*" + str(g2) + f"*(1-({m1}/{m0}))+" + str(f2) + "*" + str(g1) + f"*(1+({m1}/{m0}))))"
 
         Msq = Msq1+Msq2+Msq3+Msq4+Msq5+Msq6+Msq7+Msq8+Msq9+Msq10+Msq11+Msq12+Msq13+Msq14+Msq15
