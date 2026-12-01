@@ -905,7 +905,7 @@ class HNLCalc(Utility):
         Omegasqr=f"({m0}**2-{m1}**2-q**2)"
         prefactor=f"(({cv})*({tauH}*coupling**2*{VHV}**2*{GF}**2)/(32*np.pi**3*{m0}**2))*{self.vcoupling[str(abs(int(pid2)))]}**2"
         term1=f"({f2}**2/2)*(q**2-m3**2-{m2}**2+{omegasqr}*(({Omegasqr}-{omegasqr})/{m1}**2))"
-        term2=f"({f5}**2/2)*(m3**2+{m2}**2)*(q**2-m3**2+{m2}**2)*(({Omegasqr}**2/(4*{m1}**2))-q**2)"
+        term2=f"({f5}**2/2)*(q**2*(m3**2+{m2}**2)-(m3**2-{m2}**2)**2)*(({Omegasqr}**2/(4*{m1}**2))-q**2)"
         term3=f"2*{f3}**2*{m1}**2*(({Omegasqr}**2/(4*{m1}**2))-q**2)*(m3**2+{m2}**2-q**2+{omegasqr}*(({Omegasqr}-{omegasqr})/{m1}**2))"
         term4=f"2*{f3}*{f5}*(m3**2*{omegasqr}+({Omegasqr}-{omegasqr})*{m2}**2)*(({Omegasqr}**2/(4*{m1}**2))-q**2)"
         term5=f"2*{f1}*{f2}*(q**2*(2*{omegasqr}-{Omegasqr})+{Omegasqr}*(m3**2-{m2}**2))"
